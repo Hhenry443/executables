@@ -4,40 +4,47 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-int main(void) {
+void listExecutable(char *path) {
     struct dirent *de;
-    
-    DIR *dr = opendir(".");
+
+    DIR *dr;
+
+    dr = opendir(path);
 
     if (dr == NULL) {
-        printf("Couldn't open current directory");
-        return 0;
+        printf("Couldn't open current directory\n");
     }
 
     while ((de = readdir(dr)) != NULL) {
-        if (de->d_type == DT_REG) {
-            struct stat sb;
+        struct stat sb;
 
-            size_t cwd_buf_len = 128;
-            char *cwd_buf = malloc(sizeof(char) * cwd_buf_len);
+        size_t cwd_buf_len = 128;
+        char *cwd_buf = malloc(sizeof(char) * cwd_buf_len);
 
-            getcwd(cwd_buf, cwd_buf_len);
+        getcwd(cwd_buf, cwd_buf_len);
 
-            size_t filepath_len = 256;
-            char *filepath = malloc(sizeof(char) * filepath_len);
+        size_t filepath_len = 256;
+        char *filepath = malloc(sizeof(char) * filepath_len);
 
-            snprintf(filepath, filepath_len, "%s/%s", cwd_buf, de->d_name);
+        snprintf(filepath, filepath_len, "%s/%s", cwd_buf, de->d_name);
 
-            stat(filepath, &sb);
-
-            // S_IXUSR is a bit flag that we can check to see if the user as write permissions.
-            if (sb.st_mode & S_IXUSR) {
-                printf("%s: Executable\n", de->d_name);
-            } else {
-                printf("%s: Not Executable\n", de->d_name);
-            }
+        // S_IXUSR is a bit flag that we can check to see if the user as write permissions.
+        if (stat(filepath, &sb) == 0 && sb.st_mode & S_IXUSR) {
+            printf("%s\n", de->d_name);
         }
 
+    }
+}
+
+int main(int argc, char *argv[]) {
+
+    if (argc == 1) {
+        listExecutable(".");
+    } else {
+        // How do we know that we have multiple arguments?
+        for (int i = 0; i < argc - 1; ++i) {
+            listExecutable(argv[i + 1]);
+        }
     }
 
     return 0;
