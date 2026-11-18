@@ -44,7 +44,7 @@ int main(int argc, char *argv[]) {
 
     if (argc == 1) {
         listExecutable(".");
-    } if (strcmp(argv[1], "$PATH") == 0) {
+    } else if (strcmp(argv[1], "$PATH") == 0) {
         char *path = getenv("PATH");
 
         char *my_ptr = strtok(path, ":");
