@@ -1,0 +1,1 @@
+/usr/bin/cc -Wl,--dependency-file=CMakeFiles/executables.dir/link.d CMakeFiles/executables.dir/main.c.o -o executables

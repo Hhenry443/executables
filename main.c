@@ -18,17 +18,14 @@ void listExecutable(char *path) {
     while ((de = readdir(dr)) != NULL) {
         struct stat sb;
 
-        // printf("[%s]\n", de->d_name);
-        size_t filepath_len = 256;
-        char *filepath = malloc(sizeof(char) * filepath_len);
-        snprintf(filepath, filepath_len, "%s/%s", path, de->d_name);
+        char file_path[PATH_MAX];
+        int n = snprintf(file_path, sizeof(file_path), "%s/%s", path, de->d_name);
 
         // S_IXUSR is a bit flag that we can check to see if the user has execute permissions.
-        int status = stat(filepath, &sb);
+        int status = stat(file_path, &sb);
 
         if (status == -1) {
-            perror("Error with stat");
-            exit(1);
+            continue;
         }
 
         if (S_ISREG(sb.st_mode) && (sb.st_mode & S_IXUSR)) {
@@ -44,24 +41,14 @@ int main(int argc, char *argv[]) {
 
     if (argc == 1) {
         listExecutable(".");
-    } else if (strcmp(argv[1], "$PATH") == 0) {
-        char *path = getenv("PATH");
+    } else {
 
-        char *my_ptr = strtok(path, ":");
-        while (my_ptr != NULL) {
-            listExecutable(my_ptr);
-            my_ptr = strtok(NULL, ":");
-        }
-    } else if (argc == 2) {
-        char *my_ptr = strtok(argv[1], ":");
-        while (my_ptr != NULL) {
-            // printf("%s\n", my_ptr);
-            listExecutable(my_ptr);
-            my_ptr = strtok(NULL, ":");
-        }
-    }  else {
-        for (int i = 0; i < argc - 1; ++i) {
-            listExecutable(argv[i + 1]);
+        for (int i = 1; i < argc; ++i) {
+            char *dir = strtok(argv[i], ":");
+            while (dir != NULL) {
+                listExecutable(dir);
+                dir = strtok(NULL, ":");
+            }
         }
     }
 

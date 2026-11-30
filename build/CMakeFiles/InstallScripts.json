@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/henry/Projects/university/executables/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
