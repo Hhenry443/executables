@@ -53,11 +53,11 @@ int main(int argc, char *argv[]) {
             my_ptr = strtok(NULL, ":");
         }
     } else if (argc == 2) {
-        char *my_ptr = strtok(argv[1], ";");
+        char *my_ptr = strtok(argv[1], ":");
         while (my_ptr != NULL) {
             // printf("%s\n", my_ptr);
             listExecutable(my_ptr);
-            my_ptr = strtok(NULL, ";");
+            my_ptr = strtok(NULL, ":");
         }
     }  else {
         for (int i = 0; i < argc - 1; ++i) {
